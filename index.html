@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中药影像库 · 中药材影像资料管理系统</title>
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --paper:#F6F4EF;
+  --card:#FFFFFF;
+  --line:#E7E2D7;
+  --line-2:#D8D2C4;
+  --border:#E7E2D7;
+  --border-2:#D8D2C4;
+  --ink:#1E2621;
+  --ink-2:#58605A;
+  --ink-3:#8B928B;
+  --green-900:#1A3327;
+  --green-800:#244636;
+  --green-700:#2F5744;
+  --green-600:#3D6B55;
+  --green-100:#E8EFE8;
+  --green-50:#F2F6F1;
+  --cinnabar:#A8432F;
+  --cinnabar-light:#F6E8E3;
+  --amber:#A9803A;
+  --amber-light:#F6EFE1;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --r-sm:8px; --r-md:10px; --r-lg:14px; --r-xl:18px;
+  --shadow-1:0 1px 2px rgba(26,38,31,.04);
+  --shadow-2:0 16px 36px -20px rgba(26,38,31,.30);
+  --ease:cubic-bezier(.2,.6,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+img{max-width:100%}
+.hidden{display:none!important}
+::selection{background:rgba(36,70,54,.14)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#DCD6C8;border-radius:8px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid rgba(47,87,68,.45);outline-offset:2px}
+
+/* ============ 登录 ============ */
+#login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;background:radial-gradient(1100px 600px at 50% -10%,#EAF0E9,transparent 70%),var(--paper)}
+.login-shell{width:920px;max-width:100%;margin:auto;display:grid;grid-template-columns:1.02fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px -40px rgba(20,28,23,.45)}
+.login-aside{background:linear-gradient(160deg,#1A3327 0%,#244636 58%,#2F5744 100%);color:#EAF0EA;padding:38px 36px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;min-height:468px}
+.login-aside::after{content:"";position:absolute;right:-70px;bottom:-90px;width:260px;height:260px;border-radius:50%;background:rgba(200,169,107,.10)}
+.login-aside-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.aside-brand{font-family:var(--serif);font-size:18px;letter-spacing:.06em;color:#F2EEE4}
+.login-aside-body{position:relative;z-index:1}
+.login-aside-body h1{font-family:var(--serif);font-size:27px;line-height:1.45;color:#F6F2E9;font-weight:600;margin-bottom:14px;letter-spacing:.02em}
+.login-aside-body p{font-size:13px;color:#A9C0B2;line-height:1.85;max-width:300px}
+.login-aside-foot{position:relative;z-index:1;font-size:10px;letter-spacing:.3em;color:#7E988A}
+.login-main{padding:40px 40px 36px}
+.login-main-h h2{font-family:var(--serif);font-size:22px;color:var(--green-900);letter-spacing:.02em}
+.login-main-h p{font-size:12.5px;color:var(--ink-3);margin:5px 0 24px}
+.login-divider{display:flex;align-items:center;gap:12px;margin:20px 0 16px;color:var(--ink-3);font-size:12px}
+.login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.login-oauth{display:flex;flex-direction:column;gap:10px}
+.btn-wechat{background:#07C160;color:#fff;border:1px solid #07C160}
+.btn-wechat:hover:not(:disabled){background:#06AD56;border-color:#06AD56}
+.login-note{margin-top:18px;font-size:11.5px;color:var(--ink-3);line-height:1.75;text-align:center}
+.login-back{font-size:12.5px;color:var(--green-700);padding:4px 8px;transition:.15s var(--ease)}
+.login-back:hover{color:var(--green-900);text-decoration:underline}
+.seal{width:44px;height:44px;border-radius:12px;background:var(--green-800);color:#F3EDE0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:22px;flex-shrink:0}
+.login-aside .seal{background:rgba(255,255,255,.12);color:#EFE7D6}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:7px}
+.field input{width:100%;height:44px;border:1px solid var(--line-2);border-radius:var(--r-md);padding:0 13px;background:#FCFBF8;outline:none;transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)}
+.field input:focus{border-color:var(--green-600);box-shadow:0 0 0 3px rgba(61,107,85,.12);background:#fff}
+.code-row{display:flex;gap:9px}
+.code-row input{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 16px;border-radius:var(--r-md);font-size:13.5px;font-weight:500;letter-spacing:.01em;white-space:nowrap;transition:background .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .16s var(--ease)}
+.btn:active{transform:translateY(.5px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--green-800);color:#fff;border:1px solid var(--green-800)}
+.btn-primary:hover:not(:disabled){background:var(--green-700);border-color:var(--green-700)}
+.btn-ghost{background:#fff;border:1px solid var(--line-2);color:var(--ink-2)}
+.btn-ghost:hover:not(:disabled){border-color:var(--green-600);color:var(--green-700)}
+.btn-danger{background:transparent;border:1px solid rgba(168,67,47,.30);color:var(--cinnabar)}
+.btn-danger:hover:not(:disabled){background:var(--cinnabar-light)}
+.btn-sm{height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}
+.btn-block{width:100%}
+.login-main .btn-block{height:44px}
+.code-row .btn{height:44px;flex-shrink:0}
+.login-hint{margin-top:18px;font-size:12px;color:var(--ink-3);text-align:center;line-height:1.7}
+
+/* ============ 框架 ============ */
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:248px;flex-shrink:0;background:var(--green-900);color:#DCE6DE;display:flex;flex-direction:column;z-index:40}
+.brand{padding:22px 22px 18px;display:flex;align-items:center;gap:12px}
+.brand .seal{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.10);color:#EFE7D6;font-size:20px}
+.brand .bt{font-family:var(--serif);font-size:17px;color:#F2EEE4;letter-spacing:.04em;line-height:1.25}
+.brand .bs{font-size:10px;color:#8FA79A;letter-spacing:.18em;margin-top:3px}
+.nav{padding:6px 12px;flex:1;overflow:auto}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;color:#B9C9BE;cursor:pointer;margin-bottom:2px;font-size:13.5px;transition:background .16s var(--ease),color .16s var(--ease)}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.11);color:#fff}
+.nav-item svg{opacity:.85;flex-shrink:0}
+.side-foot{padding:14px 18px 16px;border-top:1px solid rgba(255,255,255,.09)}
+.side-user{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:#C8A96B;color:#23372B;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
+.side-user .nm{font-size:12.5px;color:#EEF3EF;word-break:break-all;line-height:1.35}
+.side-user .rl{font-size:11px;color:#8FA79A;margin-top:1px}
+.side-foot .btn-block{margin-top:12px;color:#D6E2D9;border-color:rgba(255,255,255,.18);background:transparent}
+.side-foot .btn-block:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.28);color:#fff}
+
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#topbar{height:62px;flex-shrink:0;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.2) blur(8px);-webkit-backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 28px;z-index:20}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.page-title{font-family:var(--serif);font-size:17px;color:var(--green-900);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+#content{flex:1;overflow:auto;padding:28px 30px 48px}
+.icon-btn{width:38px;height:38px;border-radius:9px;display:none;align-items:center;justify-content:center;color:var(--ink-2);border:1px solid transparent;transition:.16s}
+.icon-btn:hover{background:var(--green-50);border-color:var(--line)}
+.menu-btn{display:none}
+.nav-backdrop{position:fixed;inset:0;background:rgba(20,28,23,.44);z-index:35;opacity:0;pointer-events:none;transition:opacity .24s var(--ease)}
+
+/* ============ 通用组件 ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-1)}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-b{padding:20px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 11px;border-radius:999px;background:var(--green-50);color:var(--green-700);font-size:12px;border:1px solid transparent;cursor:pointer;transition:.15s var(--ease)}
+.chip:hover{border-color:rgba(61,107,85,.38);background:var(--green-100)}
+.chip.active{background:var(--green-800);color:#fff;border-color:var(--green-800)}
+.chip.tag{background:var(--amber-light);color:#7A5A24}
+.chip.tag.active{background:var(--amber);color:#fff}
+.tag-pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;line-height:1.75;letter-spacing:.01em}
+.muted{color:var(--ink-3)}
+.badge-demo{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;background:var(--amber-light);color:#7A5A24;border:1px solid rgba(169,128,58,.18);vertical-align:2px}
+.empty{padding:64px 20px;text-align:center;color:var(--ink-3)}
+.empty .big{font-size:34px;margin-bottom:12px;color:#D3CEC0}
+.loading{padding:90px 20px;text-align:center;color:var(--ink-3)}
+.loading::before{content:"";display:inline-block;width:18px;height:18px;border:2px solid var(--line-2);border-top-color:var(--green-600);border-radius:50%;animation:spin .8s linear infinite;margin-right:10px;vertical-align:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============ 仪表盘 ============ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stat{padding:20px 22px}
+.stat .k{font-size:12px;color:var(--ink-3);letter-spacing:.04em}
+.stat .v{font-family:var(--serif);font-size:32px;color:var(--green-900);margin-top:7px;line-height:1}
+.stat .d{font-size:12px;color:var(--ink-3);margin-top:9px}
+.dash-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+
+/* ============ 影像库 ============ */
+.lib-top{display:flex;gap:11px;margin-bottom:18px;align-items:center;flex-wrap:wrap}
+.search-box{flex:1;min-width:220px;position:relative}
+.search-box input{width:100%;height:42px;border:1px solid var(--line-2);border-radius:var(--r-md);padding:0 15px 0 41px;background:#fff;outline:none;transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+.search-box input:focus{border-color:var(--green-600);box-shadow:0 0 0 3px rgba(61,107,85,.12)}
+.search-box .ic{position:absolute;left:14px;top:12px;color:var(--ink-3);display:flex}
+.filter-bar{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:13px 15px}
+.filter-bar select,.filter-bar input[type=text],.filter-bar input[type=date]{height:34px;border:1px solid var(--line-2);border-radius:8px;padding:0 9px;background:#FCFBF8;outline:none;font-size:13px;color:var(--ink-2);min-width:86px;transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--green-600);box-shadow:0 0 0 3px rgba(61,107,85,.10);background:#fff}
+.fb-label{font-size:11.5px;color:var(--ink-3);letter-spacing:.03em;margin-left:2px}
+.lib-body{display:flex;gap:18px;align-items:flex-start}
+.cat-tree{width:212px;flex-shrink:0;padding:12px}
+.ct-item{padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--ink-2);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;transition:.14s var(--ease)}
+.ct-item:hover{background:var(--green-50);color:var(--green-700)}
+.ct-item.active{background:var(--green-100);color:var(--green-800);font-weight:500}
+.ct-child{padding-left:20px;font-size:13px}
+.ct-root{font-weight:500;color:var(--ink)}
+.results{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:18px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s var(--ease),border-color .2s var(--ease)}
+.mcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-2);border-color:var(--line-2)}
+.mcard .thumb{aspect-ratio:4/3;position:relative;overflow:hidden;background:var(--green-50)}
+.mcard .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s var(--ease)}
+.mcard:hover .thumb img{transform:scale(1.03)}
+.mcard .meta{padding:13px 15px 15px}
+.mcard .mn{font-family:var(--serif);font-size:16.5px;color:var(--ink);font-weight:600;letter-spacing:.01em}
+.mcard .ml{font-size:12px;color:var(--ink-3);margin-top:2px}
+.mcard .mrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--green-900)}
+.ph .ph-char{font-family:var(--serif);font-size:40px;opacity:.5;line-height:1}
+.ph .ph-name{font-size:11px;opacity:.45;margin-top:5px;letter-spacing:.14em}
+.tb .ph .ph-char{font-size:20px}
+.tb .ph .ph-name{display:none}
+.list-row .thumb .ph .ph-char{font-size:18px}
+.list-row .thumb .ph .ph-name{display:none}
+.mcard img,.ph-full img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ============ 详情 ============ */
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.gallery{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-1)}
+.main-img{height:380px;border-radius:12px;overflow:hidden;background:var(--green-50);position:relative;cursor:zoom-in}
+.main-img img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.tb{width:60px;height:60px;border-radius:9px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:var(--green-50);transition:.15s var(--ease)}
+.tb:hover{border-color:var(--line-2)}
+.tb.active{border-color:var(--green-600)}
+.tb img,.tb .ph{width:100%;height:100%;object-fit:cover}
+.info .card{margin-bottom:16px}
+.kv{display:grid;grid-template-columns:84px 1fr;gap:9px 14px;font-size:13.5px}
+.kv .k{color:var(--ink-3)}
+.kv .v{color:var(--ink)}
+.sec-t{font-family:var(--serif);font-size:15px;color:var(--green-900);margin-bottom:9px;font-weight:600;letter-spacing:.02em}
+
+/* ============ 表单 / 上传 ============ */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px}
+.form-grid .full{grid-column:1/-1}
+.ff label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:7px}
+.ff input,.ff select,.ff textarea{width:100%;border:1px solid var(--line-2);border-radius:9px;padding:9px 12px;background:#FCFBF8;outline:none;transition:border-color .16s var(--ease),box-shadow .16s var(--ease);font-size:13.5px}
+.ff input:focus,.ff select:focus,.ff textarea:focus{border-color:var(--green-600);box-shadow:0 0 0 3px rgba(61,107,85,.12);background:#fff}
+.ff textarea{resize:vertical;min-height:74px;line-height:1.65}
+.upload-zone{border:1.5px dashed var(--line-2);border-radius:12px;padding:38px 20px;text-align:center;color:var(--ink-3);cursor:pointer;transition:.18s var(--ease);background:#FCFBF8}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--green-600);background:var(--green-50);color:var(--green-700)}
+.upload-zone .big{font-size:26px;margin-bottom:8px;opacity:.75}
+.preview-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pv{width:92px;height:92px;border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line);background:var(--green-50)}
+.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pv .rm{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:rgba(20,28,23,.6);color:#fff;font-size:12px;line-height:20px;text-align:center;cursor:pointer}
+.pv .type{position:absolute;bottom:0;left:0;right:0;font-size:10px;background:rgba(20,28,23,.55);color:#fff;padding:1px 0;text-align:center}
+
+/* ============ 列表 / 树 / 字典 ============ */
+.list-row{display:flex;align-items:center;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:none}
+.list-row .thumb{background:var(--green-50);border-radius:9px;overflow:hidden;flex-shrink:0}
+.swatch{width:24px;height:24px;border-radius:7px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.tree-node{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;transition:.14s var(--ease)}
+.tree-node:hover{background:var(--green-50)}
+.tree-node .ln{flex:1;min-width:0}
+.dict-grp{margin-bottom:20px}
+.dict-chips{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ============ 弹窗 / 提示 ============ */
+.modal-mask{position:fixed;inset:0;background:rgba(20,28,23,.42);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal{width:440px;max-width:100%;background:#fff;border-radius:var(--r-xl);overflow:hidden;box-shadow:0 30px 70px -30px rgba(20,28,23,.5)}
+.modal-h{padding:18px 22px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:16px;color:var(--green-900);display:flex;justify-content:space-between;align-items:center}
+.modal-b{padding:22px}
+.modal-f{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#FCFBF8}
+.xbtn{cursor:pointer;color:var(--ink-3);font-size:22px;line-height:1;padding:0 4px}
+.toast{position:fixed;top:22px;left:50%;transform:translateX(-50%) translateY(-8px);background:var(--green-900);color:#F2F6F3;padding:11px 20px;border-radius:10px;font-size:13px;z-index:200;box-shadow:0 18px 40px -20px rgba(20,28,23,.6);opacity:0;transition:opacity .25s var(--ease),transform .25s var(--ease);max-width:80vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ 灯箱 ============ */
+#lightbox{position:fixed;inset:0;background:rgba(14,20,16,.92);z-index:300;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+#lightbox img{max-width:92vw;max-height:84vh;border-radius:10px;object-fit:contain;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+.lb-close{position:absolute;top:18px;right:26px;color:#fff;font-size:34px;cursor:pointer;line-height:1;opacity:.85}
+.lb-close:hover{opacity:1}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:66px;background:rgba(255,255,255,.10);color:#fff;font-size:30px;border-radius:10px;cursor:pointer;transition:.15s}
+.lb-nav:hover{background:rgba(255,255,255,.20)}
+.lb-prev{left:18px}
+.lb-next{right:18px}
+.lb-meta{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:#E7EBE7;font-size:12.5px;max-width:90vw;text-align:center}
+.lb-ph{display:flex;align-items:center;justify-content:center;border-radius:10px;width:70vw;height:44vh}
+
+/* ============ 响应式 ============ */
+@media (max-width: 1080px){
+  #content{padding:24px 22px 44px}
+  .dash-grid{grid-template-columns:1fr 1fr}
+  .detail{grid-template-columns:1fr}
+}
+@media (max-width: 960px){
+  #sidebar{position:fixed;top:0;bottom:0;left:0;width:268px;transform:translateX(-100%);transition:transform .26s var(--ease);box-shadow:0 0 60px rgba(20,28,23,.3)}
+  body.nav-open #sidebar{transform:translateX(0)}
+  body.nav-open .nav-backdrop{opacity:1;pointer-events:auto}
+  .menu-btn{display:inline-flex}
+  #topbar{padding:0 16px;height:58px}
+  #content{padding:20px 16px 40px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:12px}
+  .dash-grid{grid-template-columns:1fr}
+  .lib-body{flex-direction:column}
+  .cat-tree{width:100%}
+  .form-grid{grid-template-columns:1fr}
+  .main-img{height:300px}
+}
+@media (max-width: 560px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .mcard .meta{padding:11px 12px 12px}
+  .mcard .mn{font-size:15px}
+  .stat{padding:16px 16px}
+  .stat .v{font-size:26px}
+  .kv{grid-template-columns:76px 1fr;font-size:13px}
+  .filter-bar{padding:11px 12px;gap:8px}
+  .filter-bar select,.filter-bar input{min-width:0;flex:1}
+  .fb-label{display:none}
+  .top-actions .btn-sm{padding:0 10px}
+}
+@media (max-width: 760px){
+  #login-screen{align-items:flex-start;padding:16px}
+  .login-shell{grid-template-columns:1fr;width:420px}
+  .login-aside{padding:24px 26px;min-height:0}
+  .login-aside-body h1{font-size:21px;margin-bottom:0}
+  .login-aside-body p{display:none}
+  .login-aside-foot{display:none}
+  .login-main{padding:28px 26px 26px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+
+/* ============ 拍照识别 ============ */
+.idf-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.idf-hero{padding:28px 26px 26px;text-align:center}
+.idf-hero h2{font-family:var(--serif);font-size:20px;color:var(--green-900);margin-bottom:6px;letter-spacing:.02em}
+.idf-hero p{color:var(--ink-3);font-size:13px;max-width:540px;margin:0 auto;line-height:1.75}
+.idf-shot{margin-top:20px}
+.idf-preview{margin-top:16px;border-radius:12px;overflow:hidden;background:var(--green-50);display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.idf-preview img{max-height:340px;max-width:100%;object-fit:contain;display:block}
+.idf-actions{display:flex;gap:10px;margin-top:18px;justify-content:center;flex-wrap:wrap}
+.idf-cand{padding:16px 0;border-bottom:1px solid var(--line)}
+.idf-cand:last-child{border-bottom:none;padding-bottom:4px}
+.idf-nm{font-family:var(--serif);font-size:17px;color:var(--ink);font-weight:600}
+.idf-conf{font-size:12px;color:var(--green-700);margin-left:9px;font-weight:500}
+.idf-bar{height:6px;background:#EFEAE0;border-radius:4px;overflow:hidden;margin-top:9px;max-width:340px}
+.idf-bar>i{display:block;height:100%;background:var(--green-600);border-radius:4px;transition:width .5s var(--ease)}
+.idf-reason{font-size:13px;color:var(--ink-2);margin-top:9px;line-height:1.7}
+.idf-match{display:flex;gap:11px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:11px;cursor:pointer;transition:.15s var(--ease)}
+.idf-match:hover{border-color:var(--green-600);background:var(--green-50)}
+.idf-match .thumb{width:52px;height:52px;border-radius:9px;overflow:hidden;flex-shrink:0;background:var(--green-50)}
+.idf-note{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.75;padding-top:12px;border-top:1px dashed var(--line)}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-shell">
+    <aside class="login-aside">
+      <div class="login-aside-top"><div class="seal">药</div><div class="aside-brand">中药影像库</div></div>
+      <div class="login-aside-body">
+        <h1>中药材影像<br>资料管理平台</h1>
+        <p>集中存储、检索与管理中药饮片及药材影像，支持 AI 拍照识别与分类归档。</p>
+      </div>
+      <div class="login-aside-foot">TCM IMAGE LIBRARY</div>
+    </aside>
+    <div class="login-main">
+      <div class="login-main-h">
+        <h2>登录 / 注册</h2>
+        <p>使用邮箱验证码登录，或选择扫码登录</p>
+      </div>
+      <div class="field"><label>邮箱</label><input id="lg-email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="field"><label>验证码</label>
+        <div class="code-row"><input id="lg-code" placeholder="6 位验证码" inputmode="numeric" autocomplete="one-time-code"><button class="btn btn-ghost" id="lg-send" onclick="sendCode()">获取验证码</button></div>
+      </div>
+      <button class="btn btn-primary btn-block" id="lg-submit" onclick="submitCode()">登录 / 注册</button>
+      <div class="login-divider"><span>或使用扫码登录</span></div>
+      <div class="login-oauth">
+        <button class="btn btn-wechat btn-block" onclick="signInWeChat()"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M9.4 3.2C5.8 3.2 3 5.7 3 8.8c0 1.7.9 3.2 2.4 4.3l-.6 2 2.2-1.1c.7.2 1.4.3 2.1.3h.4c-.1-.5-.2-1-.2-1.5 0-3 2.9-5.4 6.5-5.4h.6C15.6 4.7 12.8 3.2 9.4 3.2zM7.1 6.2a.85.85 0 110 1.7.85.85 0 010-1.7zm4.6 0a.85.85 0 110 1.7.85.85 0 010-1.7z"/><path d="M21 15.2c0-2.6-2.4-4.7-5.4-4.7s-5.4 2.1-5.4 4.7 2.4 4.7 5.4 4.7c.6 0 1.2-.1 1.8-.3l1.9.9-.5-1.7c1.4-.9 2.2-2.2 2.2-3.6zm-7.2-1.1a.72.72 0 110 1.44.72.72 0 010-1.44zm3.6 0a.72.72 0 110 1.44.72.72 0 010-1.44z"/></svg> 微信扫码登录</button>
+      </div>
+      <div class="login-note">邮箱首次登录将自动注册；微信登录需在微信中扫码授权</div>
+      <div style="text-align:center;margin-top:10px"><button class="login-back" onclick="hideLogin()">先逛逛，返回浏览 →</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <aside id="sidebar">
+    <div class="brand"><div class="seal">药</div><div><div class="bt">中药影像库</div><div class="bs">TCM IMAGE LIBRARY</div></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
+  <div id="nav-backdrop" class="nav-backdrop" onclick="closeSidebar()"></div>
+  <div id="main">
+    <header id="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn menu-btn" onclick="toggleSidebar()" aria-label="打开菜单">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="page-title" id="page-title">影像库</div>
+      </div>
+      <div class="top-actions"><button class="btn btn-primary btn-sm" onclick="go('#/upload')">＋ 上传影像</button></div>
+    </header>
+    <main id="content"></main>
+  </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="lightbox" class="hidden" onclick="closeLightbox()">
+  <span class="lb-close" onclick="closeLightbox()">×</span>
+  <button class="lb-nav lb-prev" onclick="event.stopPropagation();lightboxNav(-1)">‹</button>
+  <button class="lb-nav lb-next" onclick="event.stopPropagation();lightboxNav(1)">›</button>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-ph hidden" id="lb-ph"></div>
+  <div class="lb-meta" id="lb-meta"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- 本地配置（不入库）：复制 config.example.js 为 config.js 并填入自己的云服务信息 -->
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script>
+/* ================= 云端配置（来自 publicConfig，公开值，可内置于前端） ================= */
+const PUBLIC_CONFIG = window.TCM_PUBLIC_CONFIG || {
+  endpoint: '',
+  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
+  publishableKey: ''
+};
+
+/* ================= 常量 ================= */
+const PALETTE = ['#e8f0e6','#f4efe4','#eef0e6','#e6eef0','#f2e8ea','#eee8f0','#f0eee6','#e6f0ee'];
+const TRANSPARENT = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const DICT = {
+  family:['伞形科','豆科','五加科','茄科','菊科','多孔菌科','芸香科','忍冬科','毛茛科','唇形科'],
+  nature:['寒','凉','平','温','热'],
+  flavor:['酸','苦','甘','辛','咸','淡','涩'],
+  meridian:['心','肝','脾','肺','肾','胃','胆','大肠','小肠','膀胱','三焦','心包'],
+  processing:['生用','酒炙','醋炙','蜜炙','炒制','蒸制','姜炙','盐炙']
+};
+const DICT_LABEL = {family:'科属', nature:'性', flavor:'味', meridian:'归经', processing:'炮制方法'};
+
+/* ================= 全局状态 ================= */
+let cloud = null;
+let DB = { materials:[], tags:[], categories:[], admins:[], submissions:[] };
+let CURRENT_UID = null, CURRENT_EMAIL = null, CURRENT_IS_ADMIN = false;
+let _adminLoadedUid = null;
+let FILTER = {q:'',family:'',nature:'',flavor:'',meridian:'',efficacy:'',origin:'',tag:'',cat:'',from:'',to:'',view:'grid'};
+let SORT = {by:'name', dir:'asc'};
+const TEXT_KEYS = {q:true,efficacy:true,origin:true};
+let UPLOAD = {editId:null, files:[]};
+let IDENT = {dataUrl:null, result:null, busy:false};
+let SUBMIT = {files:[]};
+let _idfAt = 0;
+let pendingOtp = null;
+const _urlCache = new Map();
+
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
+function hashStr(s){ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; }
+function fmtDate(s){ return s?String(s).slice(0,10):'—'; }
+function phHTML(name,seedStr,cls){ const c=PALETTE[hashStr(seedStr||name)%PALETTE.length];
+  return `<div class="ph ${cls||''}" style="background:${c}"><span class="ph-char">${esc((name||'药').charAt(0))}</span><span class="ph-name">${esc(name)}</span></div>`; }
+function imgHTML(img,name){ if(img && img.src){ return `<img src="${esc(img.src)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer">`; } if(img && img.path){ return `<img src="${TRANSPARENT}" data-path="${esc(img.path)}" alt="${esc(name)}">`; } return phHTML(name,name); }
+function catName(cid){ const c=DB.categories.find(x=>String(x.id)===String(cid)); return c?c.name:'未分类'; }
+function tagById(id){ return DB.tags.find(t=>String(t.id)===String(id)); }
+function isMine(m){ return m.ownerId && m.ownerId === CURRENT_UID; }
+
+/* 图片签名 URL 缓存 + 批量解析 */
+async function imgUrl(path){
+  if(!path) return null;
+  const c=_urlCache.get(path); if(c && c.exp>Date.now()) return c.url;
+  try{
+    const { data, error } = await cloud.storage.createSignedUrl(path, 3600);
+    if(error || !data) return null;
+    const url = typeof data==='string' ? data : (data.url || data.signedUrl || data.downloadUrl || data.download_url);
+    if(!url) return null;
+    _urlCache.set(path, {url, exp:Date.now()+3500*1000});
+    return url;
+  }catch(e){ return null; }
+}
+async function resolveImages(root){
+  const imgs = (root && root.querySelectorAll) ? root.querySelectorAll('img[data-path]') : document.querySelectorAll('img[data-path]');
+  for(const im of imgs){ const u=await imgUrl(im.dataset.path); if(u) im.src=u; }
+}
+
+/* ================= 数据层 ================= */
+function normMaterial(m){
+  return {
+    id:m.id, ownerId:m.owner_id, ownerName:m.owner_name,
+    name:m.name, alias:m.alias, pinyin:m.pinyin, latinName:m.latin_name,
+    family:m.family, genus:m.genus, categoryId:String(m.category_id==null?'':m.category_id),
+    nature:m.nature, flavor:m.flavor||[], meridian:m.meridian||[],
+    efficacy:m.efficacy, indications:m.indications, origin:m.origin,
+    collectionTime:m.collection_time, processing:m.processing, description:m.description,
+    tagIds:m.tag_ids||[], images:m.images||[], createdAt:m.created_at, updatedAt:m.updated_at
+  };
+}
+async function refreshData(){
+  const [mats, tgs, cats] = await Promise.all([
+    cloud.database.from('materials').select('*').order('id',{ascending:false}),
+    cloud.database.from('tags').select('*').order('id',{ascending:true}),
+    cloud.database.from('categories').select('*').order('id',{ascending:true})
+  ]);
+  if(mats.error) throw mats.error;
+  if(tgs.error) throw tgs.error;
+  if(cats.error) throw cats.error;
+  DB.materials = (mats.data||[]).map(normMaterial);
+  DB.tags = (tgs.data||[]).map(t=>({id:t.id,name:t.name,color:t.color}));
+  DB.categories = (cats.data||[]).map(c=>({id:c.id,name:c.name,parentId:c.parent_id}));
+}
+
+/* ================= 认证 ================= */
+async function currentSession(){
+  const { data, error } = await cloud.auth.getSession();
+  if(error || !data) return null;
+  return data;
+}
+async function sendCode(){
+  const email = $('#lg-email').value.trim();
+  if(!email){ toast('请输入邮箱'); return; }
+  const btn = $('#lg-send'); btn.disabled = true;
+  const sent = await cloud.auth.sendOtp({ email });
+  btn.disabled = false;
+  if(sent.error){ toast('发送失败：' + sent.error.message); return; }
+  pendingOtp = { email, verificationId: sent.data.verificationId, isExistingUser: sent.data.isExistingUser };
+  toast('验证码已发送，请查收邮箱');
+  let n = 60; btn.textContent = n + 's';
+  const timer = setInterval(()=>{ n--; if(n<=0){ clearInterval(timer); btn.textContent='获取验证码'; } else btn.textContent=n+'s'; },1000);
+}
+async function submitCode(){
+  const email = $('#lg-email').value.trim();
+  const token = $('#lg-code').value.trim();
+  if(!pendingOtp || pendingOtp.email !== email){ toast('请先获取验证码'); return; }
+  if(!token){ toast('请输入验证码'); return; }
+  const btn = $('#lg-submit'); btn.disabled = true;
+  const res = await cloud.auth.verifyOtp({ email, verificationId: pendingOtp.verificationId, isExistingUser: pendingOtp.isExistingUser, token });
+  btn.disabled = false;
+  if(res.error){ toast('登录失败：' + res.error.message); return; }
+  pendingOtp = null;
+  toast('登录成功');
+  hideLogin();
+  await route();
+}
+async function logout(){
+  try{ await cloud.auth.signOut(); }catch(e){}
+  CURRENT_UID = null; CURRENT_EMAIL = null; CURRENT_IS_ADMIN = false; _adminLoadedUid = null; DB.admins=[];
+  hideLogin();
+  await route();
+}
+function showLogin(){ $('#login-screen').classList.remove('hidden'); }
+function hideLogin(){ $('#login-screen').classList.add('hidden'); }
+function renderSideFoot(){
+  const el=$('#side-foot'); if(!el) return;
+  if(CURRENT_UID){
+    el.innerHTML=`<div class="side-user"><div class="avatar">${esc((CURRENT_EMAIL||'用').charAt(0).toUpperCase())}</div><div style="min-width:0"><div class="nm">${esc(CURRENT_EMAIL)}</div><div class="rl">${CURRENT_IS_ADMIN?'管理员':'成员'}</div></div></div><button class="btn btn-ghost btn-sm btn-block" style="margin-top:12px" onclick="logout()">退出登录</button>`;
+  } else {
+    el.innerHTML=`<div class="side-user"><div class="avatar">访</div><div><div class="nm">访客</div><div class="rl">只读浏览</div></div></div><button class="btn btn-primary btn-sm btn-block" style="margin-top:12px;background:#fff;color:var(--green-900);border-color:#fff" onclick="showLogin()">登录 / 注册</button>`;
+  }
+}
+function renderTopActions(cur){
+  const el=$('.top-actions'); if(!el) return;
+  const back = cur==='material' ? `<button class="btn btn-ghost btn-sm" onclick="history.back()">返回</button>` : '';
+  el.innerHTML = CURRENT_UID
+    ? back + `<button class="btn btn-primary btn-sm" onclick="go('#/upload')">＋ 上传影像</button>`
+    : back + `<button class="btn btn-primary btn-sm" onclick="showLogin()">登录 / 注册</button>`;
+}
+async function oauthSignIn(provider,label){
+  const back = new URL(location.href);
+  back.pathname = '/';
+  for(const k of ['code','state','provider']) back.searchParams.delete(k);
+  const { data, error } = await cloud.auth.signInWithOAuth({ provider, redirectTo: back.toString() });
+  if(error){ toast(label + '不可用：' + error.message); return; }
+  location.assign(data.url);
+}
+function signInWeChat(){ return oauthSignIn('wechat','微信登录'); }
+async function ensureAdmin(){
+  try{ await cloud.database.rpc('claim_first_admin'); }catch(e){}
+  const { data, error } = await cloud.database.from('admins').select('user_id');
+  DB.admins = error ? [] : (data||[]).map(r=>r.user_id);
+  CURRENT_IS_ADMIN = DB.admins.includes(CURRENT_UID);
+}
+async function addAdmin(){
+  const uid = $('#adm-uid').value.trim();
+  if(!uid){ toast('请输入用户 ID'); return; }
+  const { error } = await cloud.database.from('admins').insert({ user_id: uid });
+  if(error){ toast('添加失败：' + error.message); return; }
+  toast('已添加管理员'); await ensureAdmin(); route();
+}
+async function removeAdmin(uid){
+  if(uid === CURRENT_UID){ toast('不能移除自己'); return; }
+  if(!confirm('确定移除该管理员？')) return;
+  const { error } = await cloud.database.from('admins').delete().eq('user_id', uid);
+  if(error){ toast('移除失败：' + error.message); return; }
+  toast('已移除'); await ensureAdmin(); route();
+}
+
+/* ================= 路由 ================= */
+const NAV=[
+  {h:'#/dashboard',l:'仪表盘',i:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>'},
+  {h:'#/library',l:'影像库',i:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 15l-4-4-5 5-3-3-6 4"/></svg>'},
+  {h:'#/identify',l:'拍照识别',i:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8a2 2 0 012-2h2l1.4-2h7.2L17 6h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="12.5" r="3.2"/></svg>'},
+  {h:'#/submit',l:'投稿药材',i:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>'},
+  {h:'#/categories',l:'分类管理',i:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h6l2 3h10"/><path d="M3 7v11a2 2 0 002 2h14a2 2 0 002-2V10a2 2 0 00-2-2H9z"/></svg>'},
+  {h:'#/tags',l:'标签管理',i:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="15" cy="9" r="1.5"/></svg>'},
+  {h:'#/review',l:'投稿审核',i:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.3 2.3L15.8 9.5"/></svg>'},
+  {h:'#/settings',l:'系统设置',i:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.7a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.7a7 7 0 002-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>'}
+];
+const TITLES={'#/dashboard':'仪表盘','#/library':'影像库','#/identify':'拍照识别','#/submit':'投稿药材','#/categories':'分类管理','#/tags':'标签管理','#/review':'投稿审核','#/settings':'系统设置'};
+function go(h){ closeSidebar(); location.hash=h; }
+function toggleSidebar(){ document.body.classList.toggle('nav-open'); }
+function closeSidebar(){ document.body.classList.remove('nav-open'); }
+function parseRoute(){
+  const h=location.hash||'#/library';
+  if(h.startsWith('#/material/')) return {view:'material',id:h.slice(11).split('?')[0]};
+  return {view:(h.slice(2).split('?')[0])||'library'};
+}
+function navVisible(n){
+  if(n.h==='#/dashboard'||n.h==='#/library'||n.h==='#/identify'||n.h==='#/submit') return true;
+  if(!CURRENT_UID) return false;
+  if(n.h==='#/review') return CURRENT_IS_ADMIN;
+  return true;
+}
+function renderNav(cur){
+  const items = NAV.filter(navVisible);
+  $('#nav').innerHTML=items.map(n=>`<div class="nav-item ${('#'+'/'+cur)===n.h?'active':''}" onclick="go('${n.h}')">${n.i}<span>${n.l}</span></div>`).join('');
+}
+async function route(){
+  const session = await currentSession();
+  if(session){
+    CURRENT_UID = session.user && session.user.id;
+    CURRENT_EMAIL = (session.user && (session.user.email || session.user.name)) || '用户';
+    if(_adminLoadedUid !== CURRENT_UID){ _adminLoadedUid = CURRENT_UID; await ensureAdmin(); }
+  } else {
+    CURRENT_UID=null; CURRENT_EMAIL=null; CURRENT_IS_ADMIN=false; _adminLoadedUid=null; DB.admins=[];
+  }
+  $('#app').classList.remove('hidden');
+  renderSideFoot();
+
+  const r = parseRoute(); const cur = r.view;
+  if(!CURRENT_UID && ['dashboard','library','material','identify','submit'].indexOf(cur)<0){ location.hash='#/library'; return; }
+  if(cur==='review' && !CURRENT_IS_ADMIN){ location.hash='#/library'; return; }
+  renderNav(cur);
+  $('#page-title').textContent = cur==='material' ? '药材详情' : (TITLES['#/'+cur]||'影像库');
+  renderTopActions(cur);
+
+  const c=$('#content');
+  c.innerHTML = '<div class="loading">正在加载数据…</div>';
+  try{ await refreshData(); }
+  catch(e){ c.innerHTML=`<div class="empty"><div class="big">⚠</div>数据加载失败：${esc(e.message||e)}</div>`; return; }
+
+  switch(cur){
+    case 'dashboard': renderDashboard(c); break;
+    case 'library': renderLibrary(c); break;
+    case 'identify': renderIdentify(c); break;
+    case 'submit': renderSubmit(c); break;
+    case 'review': renderReview(c); break;
+    case 'material': renderMaterial(c,r.id); break;
+    case 'upload': renderUpload(c); break;
+    case 'categories': renderCategories(c); break;
+    case 'tags': renderTags(c); break;
+    case 'settings': renderSettings(c); break;
+    default: renderDashboard(c);
+  }
+  await resolveImages(c);
+}
+
+/* ================= 仪表盘 ================= */
+function renderDashboard(c){
+  const nMat=DB.materials.length; const nImg=DB.materials.reduce((s,m)=>s+(m.images||[]).length,0);
+  const nCat=DB.categories.length; const nTag=DB.tags.length;
+  const byCat={}; DB.materials.forEach(m=>{ const k=m.categoryId; byCat[k]=(byCat[k]||0)+1; });
+  const max=Math.max(1,...Object.values(byCat));
+  const bars=DB.categories.map(ct=>{ const v=byCat[ct.id]||0;
+    return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><span>${esc(ct.name)}</span><span class="muted">${v}</span></div><div style="height:8px;background:#efe9dd;border-radius:4px;overflow:hidden"><div style="height:100%;width:${(v/max*100).toFixed(0)}%;background:var(--green-600);border-radius:4px"></div></div></div>`; }).join('');
+  const recent=[...DB.materials].sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).slice(0,5);
+  const recHtml=recent.map(m=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px;border-radius:8px;overflow:hidden;flex-shrink:0">${imgHTML((m.images||[])[0],m.name)}</div><div style="flex:1"><div style="font-weight:500">${esc(m.name)}</div><div class="muted" style="font-size:12px">${esc(catName(m.categoryId))} · ${(m.images||[]).length} 张</div></div><div class="muted" style="font-size:12px">${fmtDate(m.updatedAt||m.createdAt)}</div></div>`).join('');
+  const natureCnt={}; DB.materials.forEach(m=>{ const n=m.nature||'未标注'; natureCnt[n]=(natureCnt[n]||0)+1; });
+  const flavorCnt={}; DB.materials.forEach(m=>(m.flavor||[]).forEach(f=>{flavorCnt[f]=(flavorCnt[f]||0)+1;}));
+  const meridianCnt={}; DB.materials.forEach(m=>(m.meridian||[]).forEach(x=>{meridianCnt[x]=(meridianCnt[x]||0)+1;}));
+  const pill=(map,color)=>{ const keys=Object.keys(map).sort((a,b)=>map[b]-map[a]); return keys.length?keys.map(k=>`<span class="chip" style="background:${color}1a;color:${color}">${esc(k)} · ${map[k]}</span>`).join(''):'<span class="muted">暂无</span>'; };
+  c.innerHTML=`
+    <div class="stats">
+      <div class="card stat"><div class="k">药材总数</div><div class="v">${nMat}</div><div class="d">味药材已入库</div></div>
+      <div class="card stat"><div class="k">影像总数</div><div class="v">${nImg}</div><div class="d">张图片资料</div></div>
+      <div class="card stat"><div class="k">分类数量</div><div class="v">${nCat}</div><div class="d">个分类节点</div></div>
+      <div class="card stat"><div class="k">标签数量</div><div class="v">${nTag}</div><div class="d">个自定义标签</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="card"><div class="card-h"><span class="sec-t" style="margin:0">分类分布</span></div><div class="card-b">${bars||'<div class="empty">暂无数据</div>'}</div></div>
+      <div class="card"><div class="card-h"><span class="sec-t" style="margin:0">最近更新</span></div><div class="card-b" style="padding:8px 20px">${recHtml||'<div class="empty">暂无数据</div>'}</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="card-h"><span class="sec-t" style="margin:0">性味归经分布</span></div>
+      <div class="card-b">
+        <div style="font-size:12px;color:var(--ink-3);margin-bottom:6px">性（寒热温凉）</div><div class="dict-chips" style="margin-bottom:16px">${pill(natureCnt,'#b0412e')}</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-bottom:6px">味</div><div class="dict-chips" style="margin-bottom:16px">${pill(flavorCnt,'#3d8a6a')}</div>
+        <div style="font-size:12px;color:var(--ink-3);margin-bottom:6px">归经</div><div class="dict-chips">${pill(meridianCnt,'#3a6ea5')}</div>
+      </div>
+    </div>`;
+}
+
+/* ================= 影像库 ================= */
+function setFilter(k,v){ FILTER[k]=v;
+  if(TEXT_KEYS[k] && document.getElementById('results')){ renderResults(); restoreFocus(k); }
+  else renderLibrary($('#content')).then(()=>resolveImages($('#results')));
+}
+function restoreFocus(k){
+  const sel=k==='q'?'.search-box input':(k==='efficacy'?'#f-eff':'#f-org');
+  const el=document.querySelector(sel); if(el){ el.focus(); const L=el.value.length; try{ el.setSelectionRange(L,L);}catch(e){} }
+}
+function resetFilter(){ FILTER={q:'',family:'',nature:'',flavor:'',meridian:'',efficacy:'',origin:'',tag:'',cat:'',from:'',to:'',view:FILTER.view}; renderLibrary($('#content')); }
+function matchMaterial(m){
+  if(FILTER.q){ const q=FILTER.q.toLowerCase(); if(![m.name,m.alias,m.pinyin,m.latinName,m.efficacy,m.indications].some(x=>(x||'').toLowerCase().includes(q))) return false; }
+  if(FILTER.family && m.family!==FILTER.family) return false;
+  if(FILTER.nature && m.nature!==FILTER.nature) return false;
+  if(FILTER.flavor && !(m.flavor||[]).includes(FILTER.flavor)) return false;
+  if(FILTER.meridian && !(m.meridian||[]).includes(FILTER.meridian)) return false;
+  if(FILTER.efficacy && !(m.efficacy||'').includes(FILTER.efficacy)) return false;
+  if(FILTER.origin && !(m.origin||'').includes(FILTER.origin)) return false;
+  if(FILTER.tag && !(m.tagIds||[]).map(String).includes(String(FILTER.tag))) return false;
+  if(FILTER.cat && String(m.categoryId)!==String(FILTER.cat)) return false;
+  if(FILTER.from && (m.collectionTime||'')<FILTER.from) return false;
+  if(FILTER.to && (m.collectionTime||'')>FILTER.to) return false;
+  return true;
+}
+async function renderLibrary(c){
+  const fams=[...new Set(DB.materials.map(m=>m.family).filter(Boolean))].sort();
+  const opt=(arr,cur)=>`<option value="">全部</option>`+arr.map(x=>`<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(x)}</option>`).join('');
+  const tagOpt=`<option value="">全部</option>`+DB.tags.map(t=>`<option value="${t.id}" ${String(t.id)===String(FILTER.tag)?'selected':''}>${esc(t.name)}</option>`).join('');
+  const roots=DB.categories.filter(x=>!x.parentId);
+  const tree=roots.map(r=>{ const ch=DB.categories.filter(x=>x.parentId===r.id);
+    return `<div class="ct-item ct-root ${String(FILTER.cat)===String(r.id)?'active':''}" onclick="setFilter('cat','${r.id}')"><span>${esc(r.name)}</span><span class="muted">${countInCat(r.id)}</span></div>`+
+      ch.map(x=>`<div class="ct-item ct-child ${String(FILTER.cat)===String(x.id)?'active':''}" onclick="setFilter('cat','${x.id}')"><span>${esc(x.name)}</span><span class="muted">${countInCat(x.id)}</span></div>`).join(''); }).join('');
+  c.innerHTML=`
+    <div class="lib-top">
+      <div class="search-box"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <input placeholder="搜索药材名称、别名、拼音、功效…" value="${esc(FILTER.q)}" oninput="setFilter('q',this.value)"></div>
+      <button class="btn btn-ghost" onclick="FILTER.view=(FILTER.view==='grid'?'list':'grid');renderLibrary($('#content'))">${FILTER.view==='grid'?'列表视图':'网格视图'}</button>
+      <select onchange="SORT.by=this.value;renderLibrary($('#content'))" style="height:38px;border:1px solid var(--line-2);border-radius:10px;padding:0 10px;background:#fff;outline:none;font-size:13px;color:var(--ink-2)">
+        <option value="name" ${SORT.by==='name'?'selected':''}>按名称</option>
+        <option value="ct" ${SORT.by==='ct'?'selected':''}>按采集时间</option>
+        <option value="upd" ${SORT.by==='upd'?'selected':''}>按更新时间</option>
+      </select>
+      <button class="btn btn-ghost" title="切换升/降序" onclick="SORT.dir=(SORT.dir==='asc'?'desc':'asc');renderLibrary($('#content'))">${SORT.dir==='asc'?'升序':'降序'}</button>
+    </div>
+    <div class="filter-bar">
+      <span class="fb-label">科属</span><select onchange="setFilter('family',this.value)">${opt(fams,FILTER.family)}</select>
+      <span class="fb-label">性</span><select onchange="setFilter('nature',this.value)">${opt(DICT.nature,FILTER.nature)}</select>
+      <span class="fb-label">味</span><select onchange="setFilter('flavor',this.value)">${opt(DICT.flavor,FILTER.flavor)}</select>
+      <span class="fb-label">归经</span><select onchange="setFilter('meridian',this.value)">${opt(DICT.meridian,FILTER.meridian)}</select>
+      <span class="fb-label">标签</span><select onchange="setFilter('tag',this.value)">${tagOpt}</select>
+      <input id="f-eff" type="text" placeholder="功效关键词" value="${esc(FILTER.efficacy)}" oninput="setFilter('efficacy',this.value)" style="width:120px">
+      <input id="f-org" type="text" placeholder="产地" value="${esc(FILTER.origin)}" oninput="setFilter('origin',this.value)" style="width:100px">
+      <input type="date" title="采集时间起" value="${FILTER.from}" onchange="setFilter('from',this.value)">
+      <input type="date" title="采集时间止" value="${FILTER.to}" onchange="setFilter('to',this.value)">
+      <button class="btn btn-ghost btn-sm" onclick="resetFilter()">重置</button>
+    </div>
+    <div class="lib-body">
+      <div class="card cat-tree">
+        <div class="ct-item ${!FILTER.cat?'active':''}" onclick="setFilter('cat','')"><span>全部药材</span><span class="muted">${DB.materials.length}</span></div>
+        ${tree}
+      </div>
+      <div class="results" id="results"></div>
+    </div>`;
+  renderResults();
+  await resolveImages($('#results'));
+}
+function sortList(arr){
+  const {by,dir}=SORT; const d=dir==='asc'?1:-1;
+  return [...arr].sort((a,b)=>{
+    if(by==='name') return d*(a.name||'').localeCompare(b.name||'','zh');
+    if(by==='ct') return d*((a.collectionTime||'9999').localeCompare(b.collectionTime||'9999'));
+    if(by==='upd') return d*(String(a.updatedAt||a.createdAt||'').localeCompare(String(b.updatedAt||b.createdAt||'')));
+    return 0;
+  });
+}
+function resultsHTML(){
+  const list=sortList(DB.materials.filter(matchMaterial));
+  const cards=list.map(m=>{
+    const cover=(m.images||[]).find(i=>i.path||i.src)||(m.images||[])[0];
+    const tags=(m.tagIds||[]).map(tagById).filter(Boolean).slice(0,3).map(t=>`<span class="tag-pill" style="background:${t.color}22;color:${t.color}">${esc(t.name)}</span>`).join('');
+    return `<div class="mcard" onclick="go('#/material/${m.id}')">
+      <div class="thumb">${imgHTML(cover,m.name)}</div>
+      <div class="meta"><div class="mn">${esc(m.name)}${m.ownerId==='system'?' <span class="badge-demo">示例</span>':''}</div><div class="ml">${esc(m.family||'')} · ${esc(m.nature||'')}性${(m.flavor||[]).join('')}味</div><div class="mrow">${tags}</div></div>
+    </div>`; }).join('');
+  const listView=list.map(m=>`<div class="list-row" style="cursor:pointer" onclick="go('#/material/${m.id}')"><div class="thumb" style="width:60px;height:60px;border-radius:9px;overflow:hidden;flex-shrink:0">${imgHTML((m.images||[])[0],m.name)}</div><div style="flex:1"><div style="font-weight:600;font-family:var(--serif);font-size:15px">${esc(m.name)}${m.ownerId==='system'?' <span class="badge-demo">示例</span>':''}</div><div class="muted" style="font-size:12.5px">${esc(m.family||'')} · ${esc(m.nature||'')}性 · 归${(m.meridian||[]).join('、')}经</div><div style="font-size:12.5px">${esc(m.efficacy||'')}</div></div><div class="muted" style="font-size:12px">${fmtDate(m.collectionTime)}</div></div>`).join('');
+  return {count:list.length, grid:cards, list:listView};
+}
+function renderResults(){
+  const r=resultsHTML(); const el=$('#results'); if(!el) return;
+  el.innerHTML=`
+    <div style="margin-bottom:12px;color:var(--ink-2)">共 <b style="color:var(--green-800)">${r.count}</b> 条结果</div>
+    ${r.count? (FILTER.view==='grid'?`<div class="grid">${r.grid}</div>`:`<div class="card" style="padding:0 20px">${r.list}</div>`) : `<div class="empty"><div class="big">☘</div>没有匹配的药材，试试调整筛选条件</div>`}`;
+  resolveImages($('#results'));
+}
+function countInCat(id){ return DB.materials.filter(m=>String(m.categoryId)===String(id)).length; }
+
+/* ================= 详情 ================= */
+function renderMaterial(c,id){
+  const m=DB.materials.find(x=>String(x.id)===String(id));
+  if(!m){ c.innerHTML='<div class="empty"><div class="big">☘</div>未找到该药材</div>'; return; }
+  window._curMat=m.id; window._curImg=0;
+  const imgs=m.images||[];
+  const thumbs=imgs.map((img,i)=>`<div class="tb ${i===0?'active':''}" onclick="switchImg(${i})">${imgHTML(img,m.name)}</div>`).join('');
+  const tags=(m.tagIds||[]).map(tagById).filter(Boolean).map(t=>`<span class="tag-pill" style="background:${t.color}22;color:${t.color}">${esc(t.name)}</span>`).join('')||'<span class="muted">暂无标签</span>';
+  const editBtn = isMine(m) ? `<button class="btn btn-ghost btn-sm" onclick="go('#/upload?edit=${m.id}')">编辑</button>` : '';
+  const addImg = isMine(m) ? `<a href="#" style="color:var(--green-700)" onclick="event.preventDefault();go('#/upload?edit=${m.id}')">添加影像</a>` : '';
+  c.innerHTML=`
+    <div class="detail">
+      <div class="gallery">
+        <div class="main-img" id="main-img" title="点击查看大图" onclick="openLightbox(window._curImg)">${imgHTML(imgs[0],m.name)}</div>
+        <div class="thumbs" id="thumbs">${thumbs}</div>
+        <div class="muted" style="font-size:12px;margin-top:10px">${imgs.length} 张影像 · 点击缩略图切换 · 点击大图可放大 · ${addImg||(CURRENT_UID?'（非本人录入，只读）':'登录后可编辑')}</div>
+        <div class="muted" style="font-size:12px;margin-top:6px" id="img-cap">${esc((imgs[0]&&imgs[0].caption)||'')}</div>
+      </div>
+      <div class="info">
+        <div class="card" style="padding:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div><span style="font-family:var(--serif);font-size:24px;color:var(--green-900)">${esc(m.name)}</span>
+              <span class="muted" style="margin-left:8px">${esc(m.latinName||'')}</span>${m.ownerId==='system'?' <span class="badge-demo">示例</span>':''}</div>
+            ${editBtn}
+          </div>
+          <div class="kv">
+            <span class="k">别名</span><span class="v">${esc(m.alias)||'—'}</span>
+            <span class="k">科属</span><span class="v">${esc(m.family||'')} · ${esc(m.genus||'')}</span>
+            <span class="k">分类</span><span class="v">${esc(catName(m.categoryId))}</span>
+            <span class="k">性味</span><span class="v">${esc(m.nature||'')}性 · ${(m.flavor||[]).map(esc).join('、')}味</span>
+            <span class="k">归经</span><span class="v">归${(m.meridian||[]).map(esc).join('、')}经</span>
+            <span class="k">炮制</span><span class="v">${esc(m.processing)||'—'}</span>
+            <span class="k">产地</span><span class="v">${esc(m.origin)||'—'}</span>
+            <span class="k">采集时间</span><span class="v">${fmtDate(m.collectionTime)}</span>
+            <span class="k">录入人</span><span class="v">${esc(m.ownerName)||'—'}</span>
+            <span class="k">录入时间</span><span class="v">${fmtDate(m.createdAt)}</span>
+            <span class="k">更新时间</span><span class="v">${fmtDate(m.updatedAt)}</span>
+          </div>
+          <div style="margin-top:16px"><div class="sec-t">功效</div><div>${esc(m.efficacy)||'—'}</div></div>
+          <div style="margin-top:14px"><div class="sec-t">主治</div><div>${esc(m.indications)||'—'}</div></div>
+          <div style="margin-top:14px"><div class="sec-t">描述</div><div class="muted" style="color:var(--ink-2)">${esc(m.description)||'—'}</div></div>
+          <div style="margin-top:14px"><div class="sec-t">标签</div><div style="display:flex;gap:6px;flex-wrap:wrap">${tags}</div></div>
+          ${isMine(m)?`<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)"><button class="btn btn-danger btn-sm" onclick="deleteMaterial(${m.id})">删除该药材</button></div>`:''}
+        </div>
+      </div>
+    </div>`;
+  resolveImages(c);
+}
+async function switchImg(i){
+  const m=DB.materials.find(x=>String(x.id)===String(window._curMat));
+  const el=$('#main-img'); el.innerHTML=imgHTML((m.images||[])[i],m.name);
+  document.querySelectorAll('#thumbs .tb').forEach((x,k)=>x.classList.toggle('active',k===i));
+  const cap=$('#img-cap'); if(cap){ cap.textContent=((m.images||[])[i]&&(m.images||[])[i].caption)||''; }
+  await resolveImages(el);
+}
+async function openLightbox(i){
+  const m=DB.materials.find(x=>String(x.id)===String(window._curMat));
+  if(!m || !(m.images||[]).length) return;
+  const n=m.images.length; window._curImg=((i%n)+n)%n;
+  await renderLightbox(); $('#lightbox').classList.remove('hidden');
+}
+async function renderLightbox(){
+  const m=DB.materials.find(x=>String(x.id)===String(window._curMat));
+  const imgs=m.images||[]; const img=imgs[window._curImg];
+  const url=img&&img.src?img.src:(img&&img.path?await imgUrl(img.path):null);
+  const imgEl=$('#lb-img'), phEl=$('#lb-ph');
+  if(url){ imgEl.src=url; imgEl.classList.remove('hidden'); phEl.classList.add('hidden'); }
+  else { imgEl.classList.add('hidden'); phEl.classList.remove('hidden'); phEl.style.background=PALETTE[hashStr(m.name)%PALETTE.length]; phEl.innerHTML=`<span style="font-family:var(--serif);font-size:60px;opacity:.6">${esc(m.name.charAt(0))}</span>`; }
+  $('#lb-meta').textContent=`${m.name} · ${window._curImg+1}/${imgs.length}${img&&img.type?' · '+img.type:''}${img&&img.caption?' · '+img.caption:''}`;
+}
+async function lightboxNav(dir){
+  const m=DB.materials.find(x=>String(x.id)===String(window._curMat));
+  const n=(m.images||[]).length; if(!n) return;
+  window._curImg=((window._curImg+dir)%n+n)%n; await renderLightbox();
+}
+function closeLightbox(){ $('#lightbox').classList.add('hidden'); }
+async function deleteMaterial(id){
+  if(!CURRENT_UID){ showLogin(); toast('请先登录'); return; }
+  if(!confirm('确定删除该药材及其影像？此操作不可恢复。')) return;
+  const { data, error } = await cloud.database.from('materials').delete().eq('id',id).select();
+  if(error){ toast('删除失败：'+error.message); return; }
+  if(!data || data.length===0){ toast('无权限删除该条目'); return; }
+  const paths=((data[0]&&data[0].images)||[]).map(i=>i&&i.path).filter(Boolean);
+  if(paths.length){ try{ await cloud.storage.remove(paths); }catch(e){} }
+  toast('已删除'); go('#/library');
+}
+
+/* ================= 上传/编辑 ================= */
+function renderUpload(c){
+  if(!CURRENT_UID){ c.innerHTML='<div class="empty">登录后即可上传与编辑药材。<div style="margin-top:14px"><button class="btn btn-primary btn-sm" onclick="showLogin()">登录 / 注册</button></div></div>'; return; }
+  const q=new URLSearchParams((location.hash.split('?')[1]||''));
+  const editId=q.get('edit'); UPLOAD.editId=editId; UPLOAD.files=[];
+  const m=editId?DB.materials.find(x=>String(x.id)===String(editId)):null;
+  if(editId && m && !isMine(m)){ c.innerHTML='<div class="empty"><div class="big">☘</div>该条目为示例数据，只读。请新建自己的药材。</div>'; return; }
+  const tagsChips=DB.tags.map(t=>`<span class="chip tag ${m&&(m.tagIds||[]).map(String).includes(String(t.id))?'active':''}" data-tag="${t.id}" onclick="toggleTag(this)">${esc(t.name)}</span>`).join('');
+  const sel=(arr,v)=>"<option value=''>— 请选择 —</option>"+arr.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  c.innerHTML=`
+    <div class="detail">
+      <div class="card"><div class="card-h"><span class="sec-t" style="margin:0">${editId?'编辑药材：'+esc(m.name):'上传中药影像'}</span></div>
+        <div class="card-b">
+          <div class="upload-zone" onclick="$('#file-input').click()">
+            <div class="big">☘</div><div>点击或拖拽图片到此处上传（支持 JPG / PNG / WebP，可多选）</div>
+            <div class="muted" style="font-size:12px;margin-top:4px">图片将存储到云端，上传后可选择图片类型</div>
+          </div>
+          <input type="file" id="file-input" multiple accept="image/*" class="hidden" onchange="handleFiles(this.files)">
+          <div class="preview-grid" id="preview"></div>
+        </div>
+      </div>
+      <div class="info">
+        <div class="card" style="padding:20px">
+          <div class="sec-t">药材元数据</div>
+          <div class="form-grid">
+            <div class="ff"><label>药材名称 *</label><input id="f-name" value="${esc(m?m.name:'')}" placeholder="如：当归"></div>
+            <div class="ff"><label>别名</label><input id="f-alias" value="${esc(m?m.alias:'')}" placeholder="如：秦归、云归"></div>
+            <div class="ff"><label>拼音</label><input id="f-pinyin" value="${esc(m?m.pinyin:'')}" placeholder="danggui"></div>
+            <div class="ff"><label>拉丁学名</label><input id="f-latin" value="${esc(m?m.latinName:'')}" placeholder="Angelica sinensis"></div>
+            <div class="ff"><label>科</label><input id="f-family" list="dl-family" value="${esc(m?m.family:'')}"><datalist id="dl-family">${DICT.family.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+            <div class="ff"><label>属</label><input id="f-genus" value="${esc(m?m.genus:'')}" placeholder="当归属"></div>
+            <div class="ff"><label>分类</label><select id="f-cat">${DB.categories.map(x=>`<option value="${x.id}" ${m&&String(m.categoryId)===String(x.id)?'selected':''}>${'　'.repeat(x.parentId?1:0)}${esc(x.name)}</option>`).join('')}</select></div>
+            <div class="ff"><label>性</label><select id="f-nature">${sel(DICT.nature,m?m.nature:'')}</select></div>
+            <div class="ff full"><label>味（可多选）</label><div class="dict-chips">${DICT.flavor.map(x=>`<span class="chip ${m&&(m.flavor||[]).includes(x)?'active':''}" data-v="${x}" onclick="toggleFlavor(this)">${esc(x)}</span>`).join('')}</div></div>
+            <div class="ff full"><label>归经（可多选）</label><div class="dict-chips">${DICT.meridian.map(x=>`<span class="chip ${m&&(m.meridian||[]).includes(x)?'active':''}" data-v="${x}" onclick="toggleMeridian(this)">${esc(x)}</span>`).join('')}</div></div>
+            <div class="ff full"><label>功效</label><input id="f-efficacy" value="${esc(m?m.efficacy:'')}" placeholder="如：补血活血，调经止痛"></div>
+            <div class="ff full"><label>主治</label><textarea id="f-indications" placeholder="如：血虚萎黄、月经不调…">${esc(m?m.indications:'')}</textarea></div>
+            <div class="ff"><label>产地</label><input id="f-origin" value="${esc(m?m.origin:'')}" placeholder="如：甘肃岷县"></div>
+            <div class="ff"><label>采集时间</label><input id="f-ct" type="date" value="${m?m.collectionTime:''}"></div>
+            <div class="ff"><label>炮制方法</label><select id="f-proc">${sel(DICT.processing,m?m.processing:'')}</select></div>
+            <div class="ff"><label>图片类型</label><select id="f-itype"><option>饮片图</option><option>原药材图</option><option>显微图</option><option>现场采集图</option></select></div>
+            <div class="ff full"><label>标签</label><div class="dict-chips">${tagsChips}</div></div>
+            <div class="ff full"><label>描述</label><textarea id="f-desc" placeholder="性状描述、鉴别要点等">${esc(m?m.description:'')}</textarea></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <button class="btn btn-primary" id="btn-save" onclick="saveMaterial()">保存入库</button>
+            <button class="btn btn-ghost" onclick="go('#/library')">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  if(m){ UPLOAD.files=(m.images||[]).map(x=>({file:null,path:x.path,type:x.type,preview:null})); }
+  renderPreview();
+}
+function toggleFlavor(el){ el.classList.toggle('active'); }
+function toggleMeridian(el){ el.classList.toggle('active'); }
+function toggleTag(el){ el.classList.toggle('active'); }
+function handleFiles(files){
+  for(const f of files){ if(!f.type.startsWith('image/')) continue;
+    const reader=new FileReader(); reader.onload=e=>{ UPLOAD.files.push({file:f,path:null,type:$('#f-itype')?$('#f-itype').value:'饮片图',preview:e.target.result}); renderPreview(); }; reader.readAsDataURL(f);
+  }
+}
+function renderPreview(){
+  const el=$('#preview'); if(!el) return;
+  el.innerHTML=UPLOAD.files.map((f,i)=>`<div class="pv">${f.preview?`<img src="${f.preview}">`:(f.path?`<img src="${TRANSPARENT}" data-path="${esc(f.path)}">`:phHTML('未命名',i))}<span class="rm" onclick="removeFile(${i})">×</span><div class="type">${esc(f.type)}</div></div>`).join('');
+  resolveImages(el);
+}
+function removeFile(i){ UPLOAD.files.splice(i,1); renderPreview(); }
+function compressToBlob(file,cb){
+  const img=new Image(); const url=URL.createObjectURL(file);
+  img.onload=()=>{ const max=1280; let w=img.width,h=img.height;
+    if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h);
+    cv.toBlob(b=>{ URL.revokeObjectURL(url); cb(b); }, 'image/jpeg', 0.85); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); cb(file); }; img.src=url;
+}
+async function uploadFile(file){
+  const session=await currentSession(); if(!session) return null;
+  const uid=session.user.id;
+  const ext=((file.name||'img').split('.').pop()||'jpg').toLowerCase();
+  const path=cloud.storage.userPath(uid, 'materials/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext);
+  const blob=await new Promise(res=>compressToBlob(file,res));
+  const { error }=await cloud.storage.upload(path, blob, { contentType: blob.type||'image/jpeg', upsert:false });
+  if(error){ toast('图片上传失败：'+error.message); return null; }
+  return path;
+}
+async function saveMaterial(){
+  if(!CURRENT_UID){ showLogin(); toast('请先登录'); return; }
+  const name=$('#f-name').value.trim(); if(!name){ toast('请填写药材名称'); return; }
+  const dup=DB.materials.find(m=>m.name===name && String(m.id)!==String(UPLOAD.editId));
+  if(dup && !confirm('已存在同名药材「'+name+'」，是否仍要保存？')) return;
+  const btn=$('#btn-save'); btn.disabled=true;
+  const flavor=[...document.querySelectorAll('.chip[data-v]')].filter(el=>el.classList.contains('active')&&DICT.flavor.includes(el.dataset.v)).map(el=>el.dataset.v);
+  const meridian=[...document.querySelectorAll('.chip[data-v]')].filter(el=>el.classList.contains('active')&&DICT.meridian.includes(el.dataset.v)).map(el=>el.dataset.v);
+  const tagIds=[...document.querySelectorAll('.chip.tag.active')].map(el=>Number(el.dataset.tag));
+  const session=await currentSession();
+  const ownerName = (session && session.user && session.user.name) || null;
+  const images=[];
+  for(const f of UPLOAD.files){
+    if(f.file){ const path=await uploadFile(f.file); if(!path){ btn.disabled=false; return; } images.push({path,type:f.type,caption:''}); }
+    else if(f.path){ images.push({path:f.path,type:f.type,caption:''}); }
+  }
+  const row={
+    name, alias:$('#f-alias').value.trim(), pinyin:$('#f-pinyin').value.trim(), latin_name:$('#f-latin').value.trim(),
+    family:$('#f-family').value.trim(), genus:$('#f-genus').value.trim(), category_id:$('#f-cat').value,
+    nature:$('#f-nature').value, flavor, meridian, efficacy:$('#f-efficacy').value.trim(), indications:$('#f-indications').value.trim(),
+    origin:$('#f-origin').value.trim(), collection_time:$('#f-ct').value, processing:$('#f-proc').value, description:$('#f-desc').value.trim(),
+    tag_ids:tagIds, images, owner_name:ownerName
+  };
+  try{
+    if(UPLOAD.editId){
+      const {data,error}=await cloud.database.from('materials').update(row).eq('id',UPLOAD.editId).select();
+      if(error) throw error;
+      if(!data||data.length===0){ toast('无权限修改该条目'); btn.disabled=false; return; }
+      toast('已更新：'+name);
+    }else{
+      const {data,error}=await cloud.database.from('materials').insert(row).select();
+      if(error) throw error;
+      const created=data&&data[0]; UPLOAD.editId=created?created.id:null;
+      toast('已入库：'+name);
+    }
+  }catch(e){ toast('保存失败：'+(e.message||e)); btn.disabled=false; return; }
+  btn.disabled=false;
+  go('#/material/'+UPLOAD.editId);
+}
+
+/* ================= 拍照识别 ================= */
+function compressToDataUrl(file,cb,max,quality){
+  max=max||1024; quality=quality||0.82;
+  const img=new Image(); const u=URL.createObjectURL(file);
+  img.onload=()=>{ let w=img.width,h=img.height;
+    if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(u); cb(cv.toDataURL('image/jpeg',quality));
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(u); toast('图片读取失败'); };
+  img.src=u;
+}
+function renderIdentify(c){
+  const has=!!IDENT.dataUrl;
+  c.innerHTML=`
+    <div class="idf-wrap">
+      <div class="card idf-hero">
+        <h2>拍照识别中药材</h2>
+        <p>拍摄或上传一张中药材照片，AI 将根据形态特征识别药材名称，并自动匹配影像库中的条目。</p>
+        <div class="idf-shot">
+          <div class="upload-zone" onclick="$('#idf-file').click()">
+            <div class="big">◎</div>
+            <div>点击拍照 / 选择图片</div>
+            <div class="muted" style="font-size:12px;margin-top:4px">支持手机相机拍摄或本地图片；建议光线充足、主体清晰、背景简洁</div>
+          </div>
+          <input type="file" id="idf-file" accept="image/*" capture="environment" class="hidden" onchange="handleIdentifyFile(this.files)">
+          ${has?`<div class="idf-preview"><img src="${IDENT.dataUrl}" alt="待识别的中药材图片"></div>`:''}
+        </div>
+        <div class="idf-actions">
+          <button class="btn btn-primary" id="idf-run" ${has?'':'disabled'} onclick="runIdentify()">开始识别</button>
+          ${has?'<button class="btn btn-ghost" onclick="resetIdentify()">重新选择</button>':''}
+        </div>
+      </div>
+      <div id="idf-result"></div>
+    </div>`;
+  if(IDENT.result) renderIdentifyResult();
+}
+function handleIdentifyFile(files){
+  const f=files&&files[0]; if(!f) return;
+  if(!f.type.startsWith('image/')){ toast('请选择图片文件'); return; }
+  compressToDataUrl(f,url=>{ IDENT.dataUrl=url; IDENT.result=null; renderIdentify($('#content')); });
+}
+function resetIdentify(){ IDENT={dataUrl:null,result:null,busy:false}; renderIdentify($('#content')); }
+function parseLooseJson(text){
+  if(!text) return null;
+  let t=String(text).trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+  const s=t.indexOf('{'), e=t.lastIndexOf('}');
+  if(s>=0 && e>s) t=t.slice(s,e+1);
+  try{ return JSON.parse(t); }catch(err){ return null; }
+}
+function matchMaterialsByName(name){
+  const n=String(name||'').trim(); if(!n) return [];
+  return DB.materials.filter(m=>{
+    if(!m) return false;
+    if(m.name===n || m.alias===n || m.pinyin===n) return true;
+    if(m.name && (m.name.includes(n)||n.includes(m.name))) return true;
+    if(m.alias && m.alias.includes(n)) return true;
+    return false;
+  });
+}
+async function runIdentify(){
+  if(!IDENT.dataUrl){ toast('请先选择图片'); return; }
+  if(IDENT.busy) return;
+  if(Date.now()-_idfAt<2500){ toast('请稍候再试'); return; }
+  if(!idfQuotaOk()){ toast('免费识别次数已用完，请登录后继续使用'); showLogin(); return; }
+  _idfAt=Date.now();
+  IDENT.busy=true; IDENT.result=null;
+  const btn=$('#idf-run'); if(btn){ btn.disabled=true; btn.textContent='识别中…'; }
+  const box=$('#idf-result');
+  if(box) box.innerHTML='<div class="card"><div class="loading">正在识别，请稍候…</div></div>';
+  try{
+    if(!cloud.llm || !cloud.llm.chat) throw new Error('当前环境未开通 AI 能力');
+    const raw=await cloud.llm.models.list();
+    const list=Array.isArray(raw)?raw:((raw&&raw.data)||[]);
+    const usable=list.filter(m=>m.disabled!==true && m.disabledMultimodal!==true);
+    const model=usable.find(m=>m.supportsImages===true)||usable[0];
+    if(!model) throw new Error('当前环境没有可用的大模型');
+    let answer='';
+    for await (const chunk of cloud.llm.chat.completions.create({
+      model: model.id,
+      stream: true,
+      messages: [
+        { role:'system', content:'你是一名严谨的中药材鉴定专家。只依据图片中可见的形态特征判断，不确定时不要臆测。必须只输出一个 JSON 对象，不要输出任何解释文字或代码块标记。JSON 结构为 {"candidates":[{"name":"药材正名","confidence":0到1之间的小数,"reason":"简要判断依据"}],"note":"补充说明"}。candidates 按可能性从高到低排列，最多 3 个；无法判断时返回空数组，并在 note 中说明原因。' },
+        { role:'user', content: [
+          { type:'text', text:'请识别这张图片中的中药材，优先给出《中国药典》收载的正名。' },
+          { type:'image_url', image_url: { url: IDENT.dataUrl } }
+        ]}
+      ]
+    })){
+      const d=chunk&&chunk.choices&&chunk.choices[0]&&chunk.choices[0].delta;
+      if(d&&d.content) answer+=d.content;
+    }
+    const parsed=parseLooseJson(answer);
+    if(!parsed || !Array.isArray(parsed.candidates)) throw new Error('识别结果解析失败，请重试');
+    IDENT.result=parsed;
+  }catch(e){
+    const msg=(e&&((e.error&&e.error.message)||e.message))||'识别失败';
+    const loginHint = CURRENT_UID ? '' : `<div style="margin-top:10px"><button class="btn btn-ghost btn-sm" onclick="showLogin()">登录后继续使用</button></div>`;
+    if($('#idf-result')) $('#idf-result').innerHTML=`<div class="card"><div class="empty"><div class="big">⚠</div>${esc(msg)}<div style="margin-top:12px"><button class="btn btn-ghost btn-sm" onclick="runIdentify()">重试</button></div>${loginHint}</div></div>`;
+  }finally{
+    IDENT.busy=false;
+    const b=$('#idf-run'); if(b){ b.disabled=false; b.textContent='开始识别'; }
+  }
+  renderIdentifyResult();
+}
+function renderIdentifyResult(){
+  const box=$('#idf-result'); if(!box || !IDENT.result) return;
+  const cands=(IDENT.result.candidates||[]).slice(0,3);
+  if(!cands.length){
+    box.innerHTML=`<div class="card"><div class="card-h"><span class="sec-t" style="margin:0">识别结果</span></div><div class="card-b"><div class="muted">未能识别出明确的中药材。${esc(IDENT.result.note||'')}</div><div class="idf-note">AI 识别仅供参考，请结合实物特征与专业鉴定确认；用药请遵医嘱。上传的图片会发送至 AI 模型用于识别，请勿上传含敏感信息的照片。</div></div></div>`;
+    return;
+  }
+  const rows=cands.map(c=>{
+    const conf=Math.max(0,Math.min(1,Number(c.confidence)||0)); const pct=Math.round(conf*100);
+    const matches=matchMaterialsByName(c.name);
+    const mh=matches.length
+      ? matches.slice(0,3).map(m=>`<div class="idf-match" onclick="go('#/material/${m.id}')"><div class="thumb">${imgHTML((m.images||[])[0],m.name)}</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-family:var(--serif);font-size:15px">${esc(m.name)}</div><div class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.family||'')} · ${esc(m.efficacy||'')}</div></div><span class="muted" style="font-size:12px;flex-shrink:0">查看 ›</span></div>`).join('')
+      : `<div class="muted" style="font-size:12.5px;margin-top:9px">影像库中暂未收录「${esc(c.name)}」，可前往「上传影像」补录。</div>`;
+    return `<div class="idf-cand"><div><span class="idf-nm">${esc(c.name)}</span><span class="idf-conf">${pct}% 匹配</span></div><div class="idf-bar"><i style="width:${pct}%"></i></div>${c.reason?`<div class="idf-reason">${esc(c.reason)}</div>`:''}${mh}</div>`;
+  }).join('');
+  box.innerHTML=`<div class="card"><div class="card-h"><span class="sec-t" style="margin:0">识别结果</span><span class="badge-demo">AI 参考</span></div><div class="card-b">${rows}${IDENT.result.note?`<div class="idf-reason">${esc(IDENT.result.note)}</div>`:''}<div class="idf-note">⚠ 识别结果由 AI 生成，仅供参考，不能替代专业鉴定；用药请遵医嘱。上传的图片会发送至 AI 模型用于识别，请勿上传含敏感信息的照片。</div></div></div>`;
+  resolveImages(box);
+}
+
+/* ================= 访客识别配额 / 投稿 / 审核 ================= */
+function idfQuotaOk(){
+  if(CURRENT_UID) return true;
+  try{
+    const now=Date.now();
+    let q=null; try{ q=JSON.parse(localStorage.getItem('tcm_idf_quota')||'null'); }catch(e){}
+    if(!q || !q.resetAt || now>q.resetAt) q={count:0, resetAt: now+3600000};
+    if(q.count>=10) return false;
+    q.count++; localStorage.setItem('tcm_idf_quota', JSON.stringify(q));
+    return true;
+  }catch(e){ return true; }
+}
+function dataUrlToBlob(dataUrl){
+  const parts=String(dataUrl).split(',');
+  const meta=parts[0]||'', b64=parts[1]||'';
+  const mime=(meta.match(/:(.*?);/)||[,'image/jpeg'])[1];
+  const bin=atob(b64); const arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+}
+async function uploadBlob(blob){
+  const session=await currentSession(); if(!session) return null;
+  const uid=session.user.id;
+  const path=cloud.storage.userPath(uid,'submissions/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.jpg');
+  const {error}=await cloud.storage.upload(path, blob, {contentType: blob.type||'image/jpeg'});
+  if(error){ toast('图片上传失败：'+error.message); return null; }
+  return path;
+}
+
+function renderSubmit(c){
+  const sel=(arr,v)=>"<option value=''>— 请选择 —</option>"+arr.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  const tagsChips=DB.tags.map(t=>`<span class="chip tag" data-tag="${t.id}" onclick="toggleTag(this)">${esc(t.name)}</span>`).join('');
+  c.innerHTML=`
+    <div class="detail">
+      <div class="card"><div class="card-h"><span class="sec-t" style="margin:0">上传照片</span></div>
+        <div class="card-b">
+          <div class="upload-zone" onclick="$('#sub-file').click()">
+            <div class="big">◎</div><div>点击拍照 / 选择图片（最多 3 张）</div>
+            <div class="muted" style="font-size:12px;margin-top:4px">建议光线充足、主体清晰；提交后需管理员审核，通过后展示在影像库</div>
+          </div>
+          <input type="file" id="sub-file" accept="image/*" capture="environment" multiple class="hidden" onchange="handleSubmitFiles(this.files)">
+          <div class="preview-grid" id="sub-preview"></div>
+        </div>
+      </div>
+      <div class="info">
+        <div class="card" style="padding:20px">
+          <div class="sec-t">药材信息</div>
+          <div class="form-grid">
+            <div class="ff"><label>药材名称 *</label><input id="s-name" placeholder="如：当归"></div>
+            <div class="ff"><label>别名</label><input id="s-alias" placeholder="如：秦归、云归"></div>
+            <div class="ff"><label>科</label><input id="s-family" placeholder="如：伞形科"></div>
+            <div class="ff"><label>属</label><input id="s-genus" placeholder="如：当归属"></div>
+            <div class="ff"><label>分类</label><select id="s-cat">${DB.categories.map(x=>`<option value="${x.id}">${'　'.repeat(x.parentId?1:0)}${esc(x.name)}</option>`).join('')}</select></div>
+            <div class="ff"><label>性</label><select id="s-nature">${sel(DICT.nature,'')}</select></div>
+            <div class="ff full"><label>味（可多选）</label><div class="dict-chips">${DICT.flavor.map(x=>`<span class="chip" data-v="${x}" onclick="toggleFlavor(this)">${esc(x)}</span>`).join('')}</div></div>
+            <div class="ff full"><label>归经（可多选）</label><div class="dict-chips">${DICT.meridian.map(x=>`<span class="chip" data-v="${x}" onclick="toggleMeridian(this)">${esc(x)}</span>`).join('')}</div></div>
+            <div class="ff full"><label>功效</label><input id="s-efficacy" placeholder="如：补血活血，调经止痛"></div>
+            <div class="ff full"><label>主治</label><textarea id="s-indications" placeholder="如：血虚萎黄、月经不调…"></textarea></div>
+            <div class="ff"><label>产地</label><input id="s-origin" placeholder="如：甘肃岷县"></div>
+            <div class="ff"><label>采集时间</label><input id="s-ct" type="date"></div>
+            <div class="ff"><label>炮制方法</label><select id="s-proc">${sel(DICT.processing,'')}</select></div>
+            <div class="ff"><label>投稿人（可选）</label><input id="s-submitter" placeholder="称呼或单位"></div>
+            <div class="ff full"><label>标签</label><div class="dict-chips">${tagsChips}</div></div>
+            <div class="ff full"><label>描述</label><textarea id="s-desc" placeholder="性状、鉴别要点等"></textarea></div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:20px;align-items:center;flex-wrap:wrap">
+            <button class="btn btn-primary" id="btn-submit" onclick="submitMaterial()">提交投稿</button>
+            <span class="muted" style="font-size:12px">提交后进入待审核，通过后展示在影像库</span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  renderSubmitPreview();
+}
+function handleSubmitFiles(files){
+  const room=3-SUBMIT.files.length; if(room<=0){ toast('最多上传 3 张'); return; }
+  for(const f of [...files].slice(0,room)){
+    if(!f.type.startsWith('image/')) continue;
+    compressToDataUrl(f,url=>{ SUBMIT.files.push({src:url,type:'投稿图'}); renderSubmitPreview(); },800,0.7);
+  }
+}
+function renderSubmitPreview(){
+  const el=$('#sub-preview'); if(!el) return;
+  el.innerHTML=SUBMIT.files.map((f,i)=>`<div class="pv"><img src="${f.src}" alt="投稿图片"><span class="rm" onclick="removeSubmitFile(${i})">×</span><div class="type">${esc(f.type)}</div></div>`).join('');
+}
+function removeSubmitFile(i){ SUBMIT.files.splice(i,1); renderSubmitPreview(); }
+async function submitMaterial(){
+  const name=$('#s-name').value.trim(); if(!name){ toast('请填写药材名称'); return; }
+  if(!SUBMIT.files.length){ toast('请至少上传一张照片'); return; }
+  const btn=$('#btn-submit'); btn.disabled=true; btn.textContent='提交中…';
+  const flavor=[...document.querySelectorAll('.chip[data-v]')].filter(el=>el.classList.contains('active')&&DICT.flavor.includes(el.dataset.v)).map(el=>el.dataset.v);
+  const meridian=[...document.querySelectorAll('.chip[data-v]')].filter(el=>el.classList.contains('active')&&DICT.meridian.includes(el.dataset.v)).map(el=>el.dataset.v);
+  const tagIds=[...document.querySelectorAll('.chip.tag.active')].map(el=>Number(el.dataset.tag));
+  const row={
+    submitter:$('#s-submitter').value.trim()||null,
+    name, alias:$('#s-alias').value.trim(), family:$('#s-family').value.trim(), genus:$('#s-genus').value.trim(),
+    category_id:$('#s-cat').value, nature:$('#s-nature').value, flavor, meridian,
+    efficacy:$('#s-efficacy').value.trim(), indications:$('#s-indications').value.trim(),
+    origin:$('#s-origin').value.trim(), collection_time:$('#s-ct').value, processing:$('#s-proc').value,
+    description:$('#s-desc').value.trim(), tag_ids:tagIds,
+    images:SUBMIT.files.map(f=>({src:f.src,type:f.type,caption:''})),
+    status:'pending'
+  };
+  try{
+    const { error } = await cloud.database.from('submissions').insert(row);
+    if(error) throw error;
+    SUBMIT.files=[];
+    toast('投稿已提交，等待管理员审核');
+    go('#/library');
+  }catch(e){
+    toast('提交失败：'+(e.message||e));
+    btn.disabled=false; btn.textContent='提交投稿';
+  }
+}
+
+async function loadSubmissions(){
+  const { data, error } = await cloud.database.from('submissions').select('*').eq('status','pending').order('created_at',{ascending:false});
+  if(error) throw error;
+  DB.submissions=data||[];
+}
+async function renderReview(c){
+  if(!CURRENT_IS_ADMIN){ c.innerHTML='<div class="empty">仅管理员可审核投稿。</div>'; return; }
+  c.innerHTML='<div class="loading">正在加载投稿…</div>';
+  try{ await loadSubmissions(); }catch(e){ c.innerHTML=`<div class="empty">加载失败：${esc(e.message||e)}</div>`; return; }
+  const list=DB.submissions||[];
+  if(!list.length){ c.innerHTML='<div class="card" style="max-width:820px"><div class="empty">暂无待审核投稿</div></div>'; return; }
+  const cards=list.map(s=>{
+    const imgs=(s.images||[]).map(i=>`<img src="${esc(i.src||'')}" alt="${esc(s.name)}" style="width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`).join('');
+    return `<div class="card" style="margin-bottom:16px"><div class="card-b">
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${imgs||'<div class="muted">无图片</div>'}</div>
+        <div style="flex:1;min-width:220px">
+          <div style="font-family:var(--serif);font-size:18px;font-weight:600">${esc(s.name)}</div>
+          <div class="muted" style="font-size:12.5px;margin-top:2px">${esc(s.family||'—')} · ${esc(s.nature||'—')}性 · 投稿人：${esc(s.submitter||'匿名')} · ${fmtDate(s.created_at)}</div>
+          <div style="font-size:13px;margin-top:8px">${esc(s.efficacy||'')}</div>
+          <div class="muted" style="font-size:12.5px;margin-top:4px">${esc(s.indications||'')}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;justify-content:flex-end">
+        <button class="btn btn-ghost btn-sm" onclick="rejectSubmission(${s.id})">驳回</button>
+        <button class="btn btn-primary btn-sm" onclick="approveSubmission(${s.id})">通过并入库</button>
+      </div>
+    </div></div>`;
+  }).join('');
+  c.innerHTML=`<div style="max-width:880px"><div style="margin-bottom:14px;color:var(--ink-2)">共 <b style="color:var(--green-800)">${list.length}</b> 条待审核投稿</div>${cards}</div>`;
+}
+async function approveSubmission(id){
+  const s=(DB.submissions||[]).find(x=>String(x.id)===String(id));
+  if(!s){ toast('投稿不存在'); return; }
+  if(!confirm('通过并入库「'+s.name+'」？')) return;
+  const images=[];
+  for(const img of (s.images||[])){
+    if(img.src && String(img.src).startsWith('data:')){
+      const path=await uploadBlob(dataUrlToBlob(img.src));
+      if(path) images.push({path,type:img.type||'投稿图',caption:img.caption||''});
+    } else if(img.src){ images.push({src:img.src,type:img.type||'投稿图',caption:img.caption||''}); }
+  }
+  const row={
+    name:s.name, alias:s.alias, pinyin:s.pinyin, latin_name:s.latin_name, family:s.family, genus:s.genus,
+    category_id:s.category_id, nature:s.nature, flavor:s.flavor||[], meridian:s.meridian||[],
+    efficacy:s.efficacy, indications:s.indications, origin:s.origin, collection_time:s.collection_time,
+    processing:s.processing, description:s.description, tag_ids:s.tag_ids||[], images, owner_name:'投稿审核'
+  };
+  const ins=await cloud.database.from('materials').insert(row).select();
+  if(ins.error){ toast('入库失败：'+ins.error.message); return; }
+  const upd=await cloud.database.from('submissions').update({status:'approved', reviewed_by:CURRENT_UID, reviewed_at:new Date().toISOString()}).eq('id',id);
+  if(upd.error){ toast('状态更新失败：'+upd.error.message); return; }
+  toast('已通过并入库：'+s.name);
+  await renderReview($('#content'));
+}
+function rejectSubmission(id){
+  modal('驳回投稿','<div class="ff"><label>驳回原因（可选）</label><input id="m-input" placeholder="例如：图片不清晰 / 科属有误"></div>', async ()=>{
+    const note=$('#m-input').value.trim();
+    const { error } = await cloud.database.from('submissions').update({status:'rejected', reviewer_note:note, reviewed_by:CURRENT_UID, reviewed_at:new Date().toISOString()}).eq('id',id);
+    if(error){ toast('操作失败：'+error.message); return; }
+    closeModal(); toast('已驳回'); await renderReview($('#content'));
+  });
+}
+
+/* ================= 分类管理 ================= */
+function renderCategories(c){
+  const roots=DB.categories.filter(x=>!x.parentId);
+  const node=(cat,deep)=>{ const ch=DB.categories.filter(x=>x.parentId===cat.id);
+    const addBtn=(deep||!CURRENT_IS_ADMIN)?'':`<button class="btn btn-ghost btn-sm" onclick="addCategory(${cat.id})">＋子分类</button>`;
+    const actions=CURRENT_IS_ADMIN?`${addBtn}<button class="btn btn-ghost btn-sm" onclick="renameCategory(${cat.id})">重命名</button><button class="btn btn-ghost btn-sm" style="color:var(--cinnabar)" onclick="delCategory(${cat.id})">删除</button>`:'';
+    return `<div class="tree-node" style="padding-left:${12+deep*20}px"><span class="ln" style="font-weight:${deep?'400':'500'}">${esc(cat.name)} <span class="muted" style="font-size:12px">${countInCat(cat.id)} 味药材</span></span>
+      ${actions}</div>`+ch.map(x=>node(x,1)).join(''); };
+  c.innerHTML=`<div class="card" style="max-width:720px"><div class="card-h"><span class="sec-t" style="margin:0">分类归档（树形）</span>${CURRENT_IS_ADMIN?'<button class="btn btn-primary btn-sm" onclick="addCategory(null)">＋ 新建一级分类</button>':'<span class="badge-demo">仅管理员可管理</span>'}</div>
+    <div class="card-b">${roots.map(r=>node(r,0)).join('')||'<div class="empty">暂无分类</div>'}</div></div>`;
+}
+function addCategory(parentId){
+  modal(`新建分类`, `<div class="ff"><label>分类名称</label><input id="m-input" placeholder="如：根及根茎类"></div>`,
+    async ()=>{ const n=$('#m-input').value.trim(); if(!n){toast('请输入名称');return;}
+      const {error}=await cloud.database.from('categories').insert({name:n,parent_id:parentId});
+      if(error){toast('添加失败：'+error.message);return;} toast('已添加'); closeModal(); route(); });
+}
+function renameCategory(id){ const c=DB.categories.find(x=>String(x.id)===String(id)); if(!c) return;
+  modal(`重命名`, `<div class="ff"><label>分类名称</label><input id="m-input" value="${esc(c.name)}"></div>`,
+    async ()=>{ const n=$('#m-input').value.trim(); if(!n){toast('请输入名称');return;}
+      const {error}=await cloud.database.from('categories').update({name:n}).eq('id',id);
+      if(error){toast('重命名失败：'+error.message);return;} toast('已重命名'); closeModal(); route(); }); }
+async function delCategory(id){
+  const n=countInCat(id);
+  if(n>0){ toast('该分类下仍有 '+n+' 味药材，请先移出'); return; }
+  if(!confirm('确定删除该分类？其子分类也会一并删除。')) return;
+  const rm=new Set([id]); let changed=true;
+  while(changed){ changed=false; DB.categories.forEach(x=>{ if(x.parentId&&rm.has(x.parentId)&&!rm.has(x.id)){rm.add(x.id);changed=true;} }); }
+  const ids=[...rm];
+  const {error}=await cloud.database.from('categories').delete().in('id',ids);
+  if(error){ toast('删除失败：'+error.message); return; }
+  toast('已删除'); route();
+}
+
+/* ================= 标签管理 ================= */
+function renderTags(c){
+  const rows=DB.tags.map(t=>{ const used=DB.materials.filter(m=>(m.tagIds||[]).map(String).includes(String(t.id))).length;
+    const actions=CURRENT_IS_ADMIN?`<input type="color" value="${t.color}" onchange="setTagColor(${t.id},this.value)"><button class="btn btn-ghost btn-sm" onclick="renameTag(${t.id})">重命名</button><button class="btn btn-ghost btn-sm" style="color:var(--cinnabar)" onclick="delTag(${t.id})">删除</button>`:'';
+    return `<div class="list-row"><span class="swatch" style="background:${t.color}"></span><div style="flex:1"><div style="font-weight:500">${esc(t.name)}</div><div class="muted" style="font-size:12px">${used} 味药材使用</div></div>${actions}</div>`; }).join('');
+  c.innerHTML=`<div class="card" style="max-width:720px"><div class="card-h"><span class="sec-t" style="margin:0">标签管理</span>${CURRENT_IS_ADMIN?'<button class="btn btn-primary btn-sm" onclick="addTag()">＋ 新建标签</button>':'<span class="badge-demo">仅管理员可管理</span>'}</div>
+    <div class="card-b" style="padding:8px 20px">${rows||'<div class="empty">暂无标签</div>'}</div></div>`;
+}
+function addTag(){ modal(`新建标签`, `<div class="ff" style="margin-bottom:14px"><label>标签名称</label><input id="m-input" placeholder="如：解表药"></div><div class="ff"><label>颜色</label><input type="color" id="m-color" value="#3d8a6a" style="height:38px;padding:4px"></div>`,
+  async ()=>{ const n=$('#m-input').value.trim(); if(!n){toast('请输入名称');return;}
+    const {error}=await cloud.database.from('tags').insert({name:n,color:$('#m-color').value});
+    if(error){toast('添加失败：'+error.message);return;} toast('已添加'); closeModal(); route(); }); }
+function renameTag(id){ const t=DB.tags.find(x=>String(x.id)===String(id)); if(!t) return;
+  modal(`重命名标签`, `<div class="ff"><label>标签名称</label><input id="m-input" value="${esc(t.name)}"></div>`,
+    async ()=>{ const n=$('#m-input').value.trim(); if(!n){toast('请输入名称');return;}
+      const {error}=await cloud.database.from('tags').update({name:n}).eq('id',id);
+      if(error){toast('重命名失败：'+error.message);return;} toast('已重命名'); closeModal(); route(); }); }
+async function setTagColor(id,c){ const {error}=await cloud.database.from('tags').update({color:c}).eq('id',id); if(error){toast(error.message);return;} }
+async function delTag(id){
+  if(!confirm('确定删除该标签？')) return;
+  const {error}=await cloud.database.from('tags').delete().eq('id',id);
+  if(error){ toast('删除失败：'+error.message); return; }
+  toast('已删除'); route();
+}
+
+/* ================= 系统设置 ================= */
+function renderSettings(c){
+  const grps=Object.keys(DICT_LABEL).map(k=>`<div class="dict-grp"><div class="sec-t">${DICT_LABEL[k]}</div><div class="dict-chips">${DICT[k].map(v=>`<span class="chip">${esc(v)}</span>`).join('')}</div></div>`).join('');
+  const adminList=(DB.admins||[]).map(uid=>`<div class="list-row"><span class="swatch" style="background:var(--amber)"></span><div style="flex:1;word-break:break-all;font-size:12px">${esc(uid)}${uid===CURRENT_UID?' <span class="badge-demo">我</span>':''}</div>${CURRENT_IS_ADMIN&&uid!==CURRENT_UID?`<button class="btn btn-ghost btn-sm" style="color:var(--cinnabar)" onclick="removeAdmin('${esc(uid)}')">移除</button>`:''}</div>`).join('')||'<div class="muted" style="font-size:12px">暂无</div>';
+  const adminCard = CURRENT_IS_ADMIN ? `<div class="card" style="margin-bottom:16px"><div class="card-h"><span class="sec-t" style="margin:0">管理员管理</span></div>
+    <div class="card-b">
+      <div style="margin-bottom:12px">${adminList}</div>
+      <div style="display:flex;gap:8px"><input id="adm-uid" placeholder="输入对方用户 ID（对方可在其「系统设置」页查看）" style="flex:1;height:34px;border:1px solid var(--border-2);border-radius:7px;padding:0 10px;font-size:13px"><button class="btn btn-primary btn-sm" onclick="addAdmin()">添加管理员</button></div>
+    </div></div>` : '';
+  c.innerHTML=`
+    <div class="dash-grid">
+      <div class="card"><div class="card-h"><span class="sec-t" style="margin:0">标准数据字典（内置）</span></div><div class="card-b">${grps}</div></div>
+      <div>
+        <div class="card" style="margin-bottom:16px"><div class="card-h"><span class="sec-t" style="margin:0">用户信息</span></div>
+          <div class="card-b"><div class="kv">
+            <span class="k">当前账号</span><span class="v">${esc(CURRENT_EMAIL||'—')}</span>
+            <span class="k">用户 ID</span><span class="v" style="word-break:break-all;font-size:12px">${esc(CURRENT_UID||'—')}</span>
+            <span class="k">角色</span><span class="v">${CURRENT_IS_ADMIN?'<span class="badge-demo">管理员</span>':'普通用户'}</span>
+            <span class="k">权限说明</span><span class="v" style="color:var(--ink-2)">所有登录用户共享本影像库，可检索查看全部条目；仅条目创建者可编辑、删除自己录入的药材；分类与标签仅管理员可管理。示例数据为只读。</span>
+          </div></div></div>
+        ${adminCard}
+        <div class="card"><div class="card-h"><span class="sec-t" style="margin:0">数据导出</span></div>
+          <div class="card-b"><div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-ghost" onclick="exportData()">导出全部数据（JSON）</button>
+            <button class="btn btn-ghost" onclick="route()">从云端刷新数据</button>
+          </div></div></div>
+      </div>
+    </div>`;
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='tcm-library-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); toast('已导出');
+}
+
+/* ================= 弹窗 ================= */
+function modal(title,body,onOk){
+  $('#modal-root').innerHTML=`<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal">
+    <div class="modal-h"><span>${title}</span><span class="xbtn" onclick="closeModal()">×</span></div>
+    <div class="modal-b">${body}</div><div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">取消</button><button class="btn btn-primary" id="m-ok">确定</button></div></div></div>`;
+  $('#m-ok').onclick=()=>{ window._mok(); };
+  window._mok=onOk;
+}
+function closeModal(){ $('#modal-root').innerHTML=''; }
+
+/* ================= 初始化 ================= */
+window.addEventListener('hashchange',()=>route());
+window.addEventListener('resize',()=>{ if(window.innerWidth>960) closeSidebar(); });
+document.addEventListener('keydown', e=>{
+  const lb=$('#lightbox');
+  if(lb && !lb.classList.contains('hidden')){
+    if(e.key==='Escape') closeLightbox();
+    else if(e.key==='ArrowLeft') lightboxNav(-1);
+    else if(e.key==='ArrowRight') lightboxNav(1);
+  }
+});
+async function restoreAuth(){
+  const url = new URL(location.href);
+  let hadError=false;
+  if(url.searchParams.has('code') || url.searchParams.has('error')){
+    const provider = url.searchParams.get('provider');
+    const handler = provider==='workbuddy' ? 'handleWorkBuddyCallback' : (provider==='wechat' ? 'handleWechatWebCallback' : null);
+    if(handler && typeof cloud.auth[handler] === 'function'){
+      const { data: session, error } = await cloud.auth[handler]();
+      if(error){ hadError=true; toast('登录失败：' + error.message); }
+      else if(session){ for(const k of ['code','state','provider']) url.searchParams.delete(k); history.replaceState(null,'', url.pathname + url.search + url.hash); }
+    } else if(provider){ hadError=true; toast('暂不支持该登录方式'); }
+  }
+  await route();
+  if(hadError) showLogin(); else hideLogin();
+}
+(function boot(){
+  if(typeof WorkBuddyCloud==='undefined'){ $('#login-screen').innerHTML='<div class="empty">SDK 加载失败，请检查网络后刷新</div>'; return; }
+  if(!PUBLIC_CONFIG.endpoint || !PUBLIC_CONFIG.publishableKey){
+    $('#login-screen').innerHTML='<div class="empty" style="line-height:2"><div class="big">⚙</div>尚未配置云服务<br><span style="font-size:12px">请复制 <b>config.example.js</b> 为 <b>config.js</b>，填入你自己开通的 WorkBuddy 云服务 endpoint 与 publishableKey</span></div>';
+    return;
+  }
+  cloud = WorkBuddyCloud.createWorkBuddyCloud(PUBLIC_CONFIG);
+  restoreAuth();
+})();
+</script>
+</body>
+</html>
